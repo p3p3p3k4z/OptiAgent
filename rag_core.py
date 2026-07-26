@@ -41,10 +41,15 @@ def build_vectorstore(pdf_dir: str = "data_pdf", provider: str = "Gemini", force
         if nombre_indice in indices_existentes and not force_rebuild:
             print(f"[RAG Core] Conectando a índice existente en Pinecone: {nombre_indice}...")
             index_remoto = pc.Index(nombre_indice)
-            vectorstore = PineconeVectorStore(index=index_remoto, embedding=embeddings_model, pinecone_api_key=PINECONE_API_KEY)
-            _global_retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
-            print("[RAG Core] Vectorstore cargada exitosamente desde Pinecone.")
-            return _global_retriever
+            stats = index_remoto.describe_index_stats()
+            if stats.total_vector_count > 0:
+                vectorstore = PineconeVectorStore(index=index_remoto, embedding=embeddings_model, pinecone_api_key=PINECONE_API_KEY)
+                _global_retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
+                print("[RAG Core] Vectorstore cargada exitosamente desde Pinecone.")
+                return _global_retriever
+            else:
+                print(f"[RAG Core] El índice {nombre_indice} está vacío. Procediendo a reconstruir...")
+                force_rebuild = True
         
         # Si no existe o se fuerza, lo recreamos
         if force_rebuild and nombre_indice in indices_existentes:
@@ -59,6 +64,9 @@ def build_vectorstore(pdf_dir: str = "data_pdf", provider: str = "Gemini", force
                 metric="cosine",
                 spec=ServerlessSpec(cloud="aws", region="us-east-1")
             )
+            import time
+            while not pc.describe_index(nombre_indice).status['ready']:
+                time.sleep(1)
             
         index_remoto = pc.Index(nombre_indice)
         vectorstore = PineconeVectorStore(index=index_remoto, embedding=embeddings_model, pinecone_api_key=PINECONE_API_KEY)
@@ -110,7 +118,12 @@ def build_vectorstore(pdf_dir: str = "data_pdf", provider: str = "Gemini", force
     print(f"[RAG Core] Vectorizando y construyendo {db_type} para {provider}...")
     
     if db_type == "Pinecone":
-        vectorstore.add_documents(chunks)
+        try:
+            vectorstore.add_documents(chunks)
+        except Exception as e:
+            if "RESOURCE_EXHAUSTED" in str(e) or "429" in str(e):
+                raise RuntimeError("Cuota gratuita de la API de Embeddings excedida. Por favor usa 'HuggingFace' en el panel izquierdo.") from e
+            raise e
     else:
         vectorstore = FAISS.from_documents(documents=chunks, embedding=embeddings_model)
         print(f"[RAG Core] Guardando índice en disco: {index_path}...")

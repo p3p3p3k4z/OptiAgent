@@ -48,12 +48,16 @@ def manejar_indice(provider: str, db_type: str, force_rebuild: bool = False, mod
     with st.spinner(f"{action} índice vectorial ({db_type}) para {provider}..."):
         if force_rebuild:
             get_or_create_vectorstore.clear()
-        retriever = get_or_create_vectorstore(provider, force_rebuild=force_rebuild, db_type=db_type, model_name=model_name)
-        if retriever is not None:
-            st.session_state.vectorstore_ready = True
-            st.success(f"Índice de {provider} en {db_type} cargado con éxito.")
-        else:
-            st.warning("No se encontraron documentos para indexar.")
+        try:
+            retriever = get_or_create_vectorstore(provider, force_rebuild=force_rebuild, db_type=db_type, model_name=model_name)
+            if retriever is not None:
+                st.session_state.vectorstore_ready = True
+                st.success(f"Índice de {provider} en {db_type} cargado con éxito.")
+            else:
+                st.warning("No se encontraron documentos para indexar.")
+        except Exception as e:
+            st.error(f"Error al construir el índice: {str(e)}")
+            st.session_state.vectorstore_ready = False
 
 # --- SIDEBAR ---
 with st.sidebar:
