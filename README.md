@@ -9,6 +9,7 @@ OptiAgent-RAG es una aplicación de Inteligencia Artificial especializada en óp
 - **Memoria Persistente:** Usa `MemorySaver` de LangGraph acoplado al ID de sesión de Streamlit para recordar todo el contexto de la conversación (historial de chat real).
 - **Flexibilidad Multi-Modelo:** Preparado para ejecutar flujos de razonamiento usando los mejores modelos disponibles en **Google Gemini**, **Groq** o **Cohere** mediante un selector dinámico en la interfaz.
 - **Exportación SMTP:** Incluye la capacidad de enviar el reporte final limpiamente maquetado a cualquier dirección de correo electrónico real utilizando un módulo de notificaciones nativo en Python.
+- **Interfaz Interactiva:** Despliega el grafo de ejecución (StateGraph) renderizado en Mermaid, muestra las fuentes exactas con enlaces interactivos en menús desplegables y contiene una barra lateral para afinar el flujo de ejecución.
 
 ## 🏗️ Arquitectura Multiagente Avanzada
 
@@ -56,6 +57,9 @@ TAVILY_API_KEY="tu_clave_de_tavily"
 GROQ_API_KEY="tu_clave_de_groq"
 COHERE_API_KEY="tu_clave_de_cohere"
 
+# Vector Store en la nube (obligatorio para persistencia)
+PINECONE_API_KEY="tu_clave_de_pinecone"
+
 # Configuración para envío de reportes
 EMAIL_SENDER="tu_correo@gmail.com"
 EMAIL_PASSWORD="tu_contraseña_de_aplicacion"
@@ -79,5 +83,17 @@ Puedes probar el sistema con estas consultas de diferente nivel de complejidad:
 2. **Intermedio:** "Explica el funcionamiento y los beneficios de usar el interferómetro de Twyman-Green frente al interferómetro de Fizeau."
 3. **Avanzado:** "Genera un informe sobre los métodos matemáticos y físicos aplicados en el Optical Shop Testing para medir superficies asféricas, citando las teorías base."
 
-## ☁️ Despliegue en la Nube
-*Sección reservada para la Fase 4: Despliegue (Streamlit Community Cloud u OCI Compute).*
+## ☁️ Despliegue en la Nube (Streamlit Community Cloud)
+
+OptiAgent-RAG está listo para ser desplegado de manera gratuita en **Streamlit Community Cloud**. Sigue estos pasos:
+
+1. **Sube tu código a GitHub** (Asegúrate de NO subir tu archivo `.env`).
+2. En la raíz de tu repositorio ya se incluye un archivo llamado `packages.txt` con el contenido:
+   ```text
+   chromium
+   chromium-driver
+   ```
+   *Esto es vital para que el servidor de Streamlit instale los controladores del navegador oculto para el Agente Scraper (Selenium).*
+3. Vincula tu repositorio en [share.streamlit.io](https://share.streamlit.io/).
+4. Antes de darle a **"Deploy"**, ve a la sección de **Advanced settings** > **Secrets** y pega el contenido exacto de tu archivo `.env`.
+5. ¡Listo! Tu escuadrón de agentes ya está disponible públicamente en la nube.
