@@ -10,14 +10,27 @@ OptiAgent-RAG es una aplicación de Inteligencia Artificial especializada en óp
 - **Flexibilidad Multi-Modelo:** Preparado para ejecutar flujos de razonamiento usando los mejores modelos disponibles en **Google Gemini**, **Groq** o **Cohere** mediante un selector dinámico en la interfaz.
 - **Exportación SMTP:** Incluye la capacidad de enviar el reporte final limpiamente maquetado a cualquier dirección de correo electrónico real utilizando un módulo de notificaciones nativo en Python.
 
-## 🏗️ Arquitectura de Agentes
+## 🏗️ Arquitectura Multiagente Avanzada
 
-El sistema opera mediante cuatro agentes orquestados con **LangGraph**:
+El sistema opera mediante un grafo de ejecución (StateGraph) orquestado con **LangGraph**, compuesto por múltiples nodos especialistas y enrutadores condicionales:
 
-1. **Agente A (Analizador PDF):** Ejecuta RAG sobre los documentos físicos extrayendo el contexto local.
-2. **Agente B (Búsqueda Web Científica):** Genera múltiples consultas académicas, utiliza el arsenal de herramientas teóricas y levanta el scraper profundo de Selenium si lo considera necesario.
-3. **Agente C (Fusionador):** Evalúa el contexto local vs. el contexto web, detecta convergencias o contradicciones, y genera una síntesis unificada.
-4. **Agente D (Redactor Experto):** Escribe el reporte final en Markdown, estructurando el conocimiento en español técnico y citando directamente las fuentes utilizadas.
+### 1. Agente A (Analizador RAG Local)
+Se encarga de buscar en la base documental privada (PDFs). Soporta índices locales con **FAISS** y bases de datos vectoriales en la nube con **Pinecone**, usando fragmentación semántica (*Semantic Chunking*) para máxima precisión. Permite usar motores de embeddings locales (HuggingFace) o en la nube (Gemini).
+
+### 2. Escuadrón de Búsqueda Web (Agente B y Miniagentes)
+La búsqueda externa se ejecuta de forma **paralela** desplegando 3 miniagentes especialistas, seguidos de un coordinador:
+- **Miniagente Académico:** Interroga bases de datos como arXiv, PubMed y Wikipedia para sustento teórico.
+- **Miniagente Scraper:** Visita repositorios institucionales (ej. INAOE) y extrae artículos científicos evadiendo bloqueos web usando BeautifulSoup.
+- **Miniagente Tavily:** Realiza búsquedas de contexto general en la web en tiempo real.
+- **Agente Parseador Jefe:** Sintetiza los hallazgos de los 3 miniagentes anteriores, estructura el conocimiento y extrae meticulosamente las URLs para garantizar la correcta citación.
+
+### 3. Agente C (Fusionador y Resolución de Conflictos)
+Cruza la información recuperada por el Agente A (PDFs locales) con la investigación del Escuadrón Web. Si detecta contradicciones entre los documentos y la web, evalúa las fuentes y genera un contexto purificado unificado.
+
+### 4. Enrutamiento y Agentes Redactores (Agentes D)
+Dependiendo del "Estilo de Redacción" seleccionado por el usuario en la interfaz, un enrutador inteligente (Router) dirige el flujo hacia uno de dos escritores especialistas:
+- **Agente D1 (Redactor de Resumen):** Sintetiza la respuesta en un formato ultra-corto y conciso, ideal para lecturas rápidas.
+- **Agente D2 (Investigador Científico):** Adopta el rol de "Doctor en Óptica". Estructura la información como un artículo formal (Introducción, Desarrollo Teórico, Conclusión) y elabora citas rigurosas en formato IEEE/APA.
 
 ## 🚀 Guía de Instalación y Ejecución
 

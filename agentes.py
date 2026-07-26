@@ -328,15 +328,15 @@ Consulta actual: {query}
 def router_start(state: OptiAgentState):
     flow = state.get("flow_type", "Híbrido")
     if flow == "Solo Web":
-        return "web_dispatch"
-    return "rag_analyzer"
+        return "Flujo: Solo Web"
+    return "Flujo: Analizar PDFs"
 
 def router_writer(state: OptiAgentState):
     """Enruta al nodo correspondiente según el modo de respuesta elegido."""
     mode = state.get("response_mode", "Modo Resumen")
     if mode == "Modo Científico":
-        return "scientific_writer"
-    return "summary_writer"
+        return "Escribir: Científico"
+    return "Escribir: Resumen"
 
 builder = StateGraph(OptiAgentState)
 
@@ -350,16 +350,23 @@ builder.add_node("fusion", fusion_node)
 builder.add_node("summary_writer", summary_writer_node)
 builder.add_node("scientific_writer", scientific_writer_node)
 
-builder.add_conditional_edges(START, router_start)
+builder.add_conditional_edges(START, router_start, {
+    "Flujo: Solo Web": "web_dispatch",
+    "Flujo: Analizar PDFs": "rag_analyzer"
+})
 
 # Router para RAG: si es "Solo Local", vamos directo a redactores. Si no, a la web.
 def router_rag_mod(state: OptiAgentState):
     flow = state.get("flow_type", "Híbrido")
     if flow == "Solo Local":
         return router_writer(state)
-    return "web_dispatch"
+    return "Flujo: Híbrido (Ir a Web)"
 
-builder.add_conditional_edges("rag_analyzer", router_rag_mod)
+builder.add_conditional_edges("rag_analyzer", router_rag_mod, {
+    "Escribir: Resumen": "summary_writer",
+    "Escribir: Científico": "scientific_writer",
+    "Flujo: Híbrido (Ir a Web)": "web_dispatch"
+})
 
 # Distribución paralela
 builder.add_edge("web_dispatch", "web_tavily")
@@ -376,12 +383,19 @@ def router_web_mod(state: OptiAgentState):
     flow = state.get("flow_type", "Híbrido")
     if flow == "Solo Web":
         return router_writer(state)
-    return "fusion"
+    return "Flujo: Híbrido (Fusionar)"
 
-builder.add_conditional_edges("web_parser", router_web_mod)
+builder.add_conditional_edges("web_parser", router_web_mod, {
+    "Escribir: Resumen": "summary_writer",
+    "Escribir: Científico": "scientific_writer",
+    "Flujo: Híbrido (Fusionar)": "fusion"
+})
 
 # Fusión siempre va a los redactores
-builder.add_conditional_edges("fusion", router_writer)
+builder.add_conditional_edges("fusion", router_writer, {
+    "Escribir: Resumen": "summary_writer",
+    "Escribir: Científico": "scientific_writer"
+})
 
 builder.add_edge("summary_writer", END)
 builder.add_edge("scientific_writer", END)
