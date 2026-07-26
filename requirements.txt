@@ -1,3 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 # --- Ecosistema LangChain ---
 langchain
 langchain-core
@@ -19,7 +20,6 @@ langgraph
 google-generativeai
 faiss-cpu
 torch
-torchvision
 transformers
 huggingface-hub
 ollama
@@ -30,12 +30,8 @@ cohere
 
 # --- Procesamiento de Documentos y Web Scraping ---
 pypdf
-pymupdf
 beautifulsoup4
 bs4
-unstructured
-unstructured-client
-lxml
 arxiv
 wikipedia
 selenium
@@ -46,10 +42,7 @@ sympy
 
 # --- Utilidades del Sistema, UI y Entorno ---
 python-dotenv
-ipython
 requests
-pandas
-numpy
 pinecone-client
 streamlit
 pydantic
