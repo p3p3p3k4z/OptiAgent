@@ -20,6 +20,7 @@ langgraph
 google-generativeai
 faiss-cpu
 torch
+torchvision
 transformers
 huggingface-hub
 ollama
@@ -30,8 +31,12 @@ cohere
 
 # --- Procesamiento de Documentos y Web Scraping ---
 pypdf
+pymupdf
 beautifulsoup4
 bs4
+unstructured
+unstructured-client
+lxml
 arxiv
 wikipedia
 selenium
@@ -42,7 +47,10 @@ sympy
 
 # --- Utilidades del Sistema, UI y Entorno ---
 python-dotenv
+ipython
 requests
-pinecone-client
+pandas
+numpy
+pinecone
 streamlit
 pydantic
