@@ -1,0 +1,55 @@
+# --- Ecosistema LangChain ---
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+langchain-text-splitters
+langchain-experimental
+langchain-huggingface
+langchain-ollama
+langchain-pinecone
+langchain-groq
+langchain-cohere
+langchain-tavily
+
+# --- LangGraph ---
+langgraph
+
+# --- Proveedores e Inteligencia Artificial ---
+google-generativeai
+faiss-cpu
+torch
+torchvision
+transformers
+huggingface-hub
+ollama
+sentence-transformers
+tavily-python
+groq
+cohere
+
+# --- Procesamiento de Documentos y Web Scraping ---
+pypdf
+pymupdf
+beautifulsoup4
+bs4
+unstructured
+unstructured-client
+lxml
+arxiv
+wikipedia
+selenium
+webdriver-manager
+
+# --- Herramientas Matemáticas ---
+sympy
+
+# --- Utilidades del Sistema, UI y Entorno ---
+python-dotenv
+ipython
+requests
+pandas
+numpy
+pinecone-client
+streamlit
+pydantic

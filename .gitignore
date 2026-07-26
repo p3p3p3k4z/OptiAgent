@@ -1,0 +1,19 @@
+# Entorno virtual y cache
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Configuración local
+.env
+
+# Archivos de datos e índices
+data_pdf/
+vectorstore/*.faiss
+vectorstore/*.pkl
+*.db
+*.db-shm
+*.db-wal
+
+# Configuración de Streamlit
+.streamlit/
