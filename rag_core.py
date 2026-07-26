@@ -10,12 +10,19 @@ from my_keys import PINECONE_API_KEY
 
 # Retriever global en memoria para evitar reconstrucciones innecesarias
 _global_retriever = None
+_last_provider = "Gemini"
+_last_db_type = "FAISS"
+_last_model_name = None
 
 def build_vectorstore(pdf_dir: str = "data_pdf", provider: str = "Gemini", force_rebuild: bool = False, db_type: str = "FAISS", model_name: str = None):
     """
     Construye o carga el índice (FAISS o Pinecone) a partir de los PDFs locales.
     """
-    global _global_retriever
+    global _global_retriever, _last_provider, _last_db_type, _last_model_name
+    _last_provider = provider
+    _last_db_type = db_type
+    _last_model_name = model_name
+    
     dir_path = Path(pdf_dir)
     
     # Obtenemos el modelo de embeddings
@@ -117,28 +124,32 @@ def build_vectorstore(pdf_dir: str = "data_pdf", provider: str = "Gemini", force
 
     print(f"[RAG Core] Vectorizando y construyendo {db_type} para {provider}...")
     
-    if db_type == "Pinecone":
-        try:
+    try:
+        if db_type == "Pinecone":
             vectorstore.add_documents(chunks)
-        except Exception as e:
-            if "RESOURCE_EXHAUSTED" in str(e) or "429" in str(e):
-                raise RuntimeError("Cuota gratuita de la API de Embeddings excedida. Por favor usa 'HuggingFace' en el panel izquierdo.") from e
-            raise e
-    else:
-        vectorstore = FAISS.from_documents(documents=chunks, embedding=embeddings_model)
-        print(f"[RAG Core] Guardando índice en disco: {index_path}...")
-        vectorstore.save_local(str(index_path))
+        else:
+            vectorstore = FAISS.from_documents(documents=chunks, embedding=embeddings_model)
+            print(f"[RAG Core] Guardando índice en disco: {index_path}...")
+            vectorstore.save_local(str(index_path))
+    except Exception as e:
+        if "RESOURCE_EXHAUSTED" in str(e) or "429" in str(e):
+            raise RuntimeError("Cuota gratuita de la API de Embeddings excedida. Por favor, selecciona 'HuggingFace' como proveedor en el panel lateral.") from e
+        raise e
     
     _global_retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
     print(f"[RAG Core] Vectorstore {db_type} lista y persistida.")
     return _global_retriever
 
-def get_retriever(model_name: str = None):
+def get_retriever():
     """
-    Devuelve el retriever instanciado. 
-    Si no existe, intenta construirlo o cargarlo de forma perezosa.
+    Devuelve el retriever instanciado usando la última configuración conocida de la UI.
+    Si no existe, intenta construirlo de forma perezosa.
     """
-    global _global_retriever
+    global _global_retriever, _last_provider, _last_db_type, _last_model_name
     if _global_retriever is None:
-        _global_retriever = build_vectorstore(model_name=model_name)
+        _global_retriever = build_vectorstore(
+            provider=_last_provider,
+            db_type=_last_db_type,
+            model_name=_last_model_name
+        )
     return _global_retriever
