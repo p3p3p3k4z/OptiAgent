@@ -41,6 +41,7 @@ class OptiAgentState(TypedDict):
     messages: Annotated[list, add]  # Historial de conversación mantenido por LangGraph
     query: str
     provider: str
+    llm_model_name: str
     flow_type: str  # "Solo Web", "Solo Local", "Híbrido"
     response_mode: str  # "Resumen", "Extensa"
     rag_context: str
@@ -93,7 +94,7 @@ def web_dispatch_node(state: OptiAgentState):
 def web_tavily_node(state: OptiAgentState):
     """Miniagente: Búsqueda Web General."""
     print(f"[Miniagente Tavily] Buscando contexto general con {state['provider']}...")
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     agente = create_react_agent(
         model=llm,
         tools=[tavily_tool, buscador_wikipedia, diccionario_optica, traductor_didactico, formateador_citas_ieee],
@@ -105,7 +106,7 @@ def web_tavily_node(state: OptiAgentState):
 def web_academic_node(state: OptiAgentState):
     """Miniagente: Búsqueda Académica."""
     print(f"[Miniagente Académico] Buscando papers y patentes con {state['provider']}...")
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     agente = create_react_agent(
         model=llm,
         tools=[buscador_arxiv, buscador_semantic_scholar, buscador_patentes, optimizador_ecuaciones, formateador_citas_ieee],
@@ -117,7 +118,7 @@ def web_academic_node(state: OptiAgentState):
 def web_scraper_node(state: OptiAgentState):
     """Miniagente: Búsqueda y Scraping Profundo."""
     print(f"[Miniagente Scraper] Buscando y scrapeando webs con {state['provider']}...")
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     agente = create_react_agent(
         model=llm,
         tools=[tavily_tool, lector_web_profundo, formateador_citas_ieee],
@@ -129,7 +130,7 @@ def web_scraper_node(state: OptiAgentState):
 def web_parser_node(state: OptiAgentState):
     """Agente Parseador: Consolida todos los resultados web."""
     print(f"[Agente Parseador] Sintetizando la investigación web de todos los miniagentes...")
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     prompt = """Eres el Agente Parseador Jefe.
 Han llegado los reportes de tus 3 miniagentes investigadores.
 Tu tarea es fusionar esta información en un solo contexto estructurado.
@@ -189,7 +190,7 @@ def fusion_node(state: OptiAgentState):
     """Agente C: Fusiona y reconcilia fuentes locales y web."""
     print(f"[Agente C - Fusionador] Sintetizando contexto con {state['provider']}...")
     
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     
     prompt = """Eres un experto científico sintetizador en óptica.
 Tu tarea es analizar dos fuentes de información (Local RAG y Web Search) para la consulta actual del usuario, teniendo en cuenta el historial si es relevante.
@@ -222,7 +223,7 @@ def summary_writer_node(state: OptiAgentState):
     """Agente D1: Redacta un resumen de 1 oración."""
     print(f"[Agente D1 - Resumen] Escribiendo reporte corto con {state['provider']}...")
     
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     
     local_src = "\n- ".join(state.get('sources_local', []))
     web_src = "\n- ".join(state.get('sources_web', []))
@@ -274,7 +275,7 @@ def scientific_writer_node(state: OptiAgentState):
     """Agente D2: Redacta un artículo científico estructurado."""
     print(f"[Agente D2 - Científico] Escribiendo artículo con {state['provider']}...")
     
-    llm = get_llm(state['provider'])
+    llm = get_llm(state['provider'], state.get('llm_model_name'))
     
     local_src = "\n- ".join(state.get('sources_local', []))
     web_src = "\n- ".join(state.get('sources_web', []))
@@ -405,12 +406,13 @@ memory = MemorySaver()
 opti_graph = builder.compile(checkpointer=memory)
 
 # --- 6. EXPORTACIÓN PARA LA UI ---
-def run_optiagent_stream(query: str, thread_id: str, provider: str = "Gemini", flow_type: str = "Híbrido", response_mode: str = "Resumen"):
+def run_optiagent_stream(query: str, thread_id: str, provider: str = "Gemini", llm_model_name: str = None, flow_type: str = "Híbrido", response_mode: str = "Resumen"):
     """Ejecuta el grafo multiagente con historial (MemorySaver) y realiza stream para la interfaz."""
     initial_state = {
         "messages": [HumanMessage(content=query)], # Se suma a los existentes
         "query": query,
         "provider": provider,
+        "llm_model_name": llm_model_name,
         "flow_type": flow_type,
         "response_mode": response_mode,
         "rag_context": "",

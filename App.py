@@ -14,7 +14,7 @@ try:
     from rag_core import build_vectorstore
     from agentes import run_optiagent_stream
     from notificador_email import enviar_reporte_email
-    from my_models import EMBEDDING_MODELS_INFO
+    from my_models import EMBEDDING_MODELS_INFO, get_available_llm_models
 except Exception as e:
     st.error(f"Error al importar módulos de agentes o RAG: {e}")
     st.stop()
@@ -87,7 +87,11 @@ with st.sidebar:
     st.divider()
 
     st.header("Estado del Sistema")
-    selected_model = st.selectbox("🧠 Modelo LLM Activo", ["Gemini", "Groq", "Cohere"])
+    selected_model = st.selectbox("🧠 Proveedor LLM", ["Gemini", "Groq", "Cohere"])
+    
+    # Nuevo selector dinámico para el modelo LLM específico
+    llm_variants = get_available_llm_models(selected_model)
+    selected_llm_variant = st.selectbox("⚙️ Variante LLM", llm_variants)
     
     if flow_type != "Solo Web":
         selected_embedding = st.selectbox("📚 Motor de Embeddings", ["Gemini", "HuggingFace"])
@@ -199,6 +203,7 @@ else:
                         query, 
                         thread_id=st.session_state.thread_id, 
                         provider=selected_model,
+                        llm_model_name=selected_llm_variant,
                         flow_type=flow_type,
                         response_mode=response_mode
                     )
